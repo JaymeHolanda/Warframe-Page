@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsenal Warframe | Catálogo de Armas</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@400;700;900&display=swap');
+
+        /* === Design System & Tokens === */
+        :root {
+            --bg-base: #030508;
+            --bg-surface: rgba(10, 13, 20, 0.7);
+            --bg-surface-hover: rgba(16, 22, 34, 0.85);
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            
+            --gold-primary: #ffd700;
+            --gold-glow: rgba(255, 215, 0, 0.4);
+            --void-purple: #7a00ff;
+            --void-glow: rgba(122, 0, 255, 0.3);
+            --neon-blue: #00e5ff;
+            --neon-blue-glow: rgba(0, 229, 255, 0.3);
+            
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-highlight: var(--neon-blue);
+            
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --header-glass: rgba(5, 7, 10, 0.8);
+            
+            --font-main: 'Inter', sans-serif;
+            --font-display: 'Orbitron', sans-serif;
+        }
+
+        [data-theme="light"] {
+            --bg-base: #f0f4f8;
+            --bg-surface: rgba(255, 255, 255, 0.85);
+            --bg-surface-hover: rgba(255, 255, 255, 1);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            
+            --gold-primary: #d4af37;
+            --gold-glow: rgba(212, 175, 55, 0.4);
+            --void-purple: #4c1d95;
+            --void-glow: rgba(76, 29, 149, 0.2);
+            --neon-blue: #0284c7;
+            --neon-blue-glow: rgba(2, 132, 199, 0.3);
+            
+            --border-color: rgba(0, 0, 0, 0.1);
+            --border-highlight: var(--gold-primary);
+            
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+            --header-glass: rgba(255, 255, 255, 0.8);
+        }
+
+        /* === Reset & Global === */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+
+        /* === Space Background Animation === */
+        #space-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+        [data-theme="light"] #space-canvas {
+            opacity: 0.1;
+            filter: invert(1);
+        }
+
+        /* === Header & Top Bar === */
+        header {
+            position: relative;
+            z-index: 100;
+            padding: 2rem 5%;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+            background-color: var(--header-glass); /* Fallback para quando a imagem não carregar */
+            transition: background 0.3s ease, border-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        /* Baro Blurred Background on Header */
+        header::before {
+            content: '';
+            position: absolute;
+            top: -30px; left: -30px; right: -30px; bottom: -30px;
+            background-image: url('./baro.jpg');
+            background-size: cover;
+            background-position: center 20%;
+            filter: blur(20px) brightness(0.3);
+            z-index: -1;
+            transition: filter 0.5s ease;
+        }
+        
+        [data-theme="light"] header::before {
+            filter: blur(20px) brightness(0.85);
+        }
+        
+        .top-controls {
+            position: absolute;
+            top: 1.5rem;
+            right: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Theme Toggle Switch */
+        .theme-switch {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 50px;
+            width: 64px;
+            height: 32px;
+            position: relative;
+            cursor: pointer;
+            outline: none;
+            display: flex;
+            align-items: center;
+            padding: 0 4px;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .theme-switch:hover {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 10px var(--gold-glow);
+        }
+        .theme-switch::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--gold-primary);
+            top: 3px;
+            left: 4px;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        [data-theme="light"] .theme-switch::after {
+            transform: translateX(32px);
+            background: #fff;
+        }
+        .theme-switch .icon {
+            font-size: 14px;
+            width: 50%;
+            text-align: center;
+            z-index: 1;
+        }
+
+        header h1 {
+            font-family: var(--font-display);
+            color: var(--gold-primary);
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        /* === Baro Ki'Teer Timer === */
+        .baro-tracker {
+            display: flex;
+            align-items: center;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            gap: 2rem;
+            position: relative;
+            overflow: hidden;
+            max-width: 800px;
+            width: 100%;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .baro-tracker:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-highlight);
+            box-shadow: 0 10px 40px var(--neon-blue-glow);
+        }
+        
+        .baro-tracker::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+            opacity: 0.7;
+        }
+
+        .baro-image-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--gold-primary), var(--void-purple));
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+        .baro-image-container img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-base);
+            border: 2px solid var(--bg-base);
+        }
+
+        .baro-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+            flex-grow: 1;
+        }
+        .baro-name {
+            font-family: var(--font-display);
+            color: var(--gold-primary);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .baro-status-label {
+            font-size: 0.8rem;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+        .baro-time {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            text-shadow: 0 0 15px rgba(255,255,255,0.2);
+            line-height: 1.1;
+        }
+        .baro-location-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        .baro-location-icon {
+            color: var(--gold-primary);
+            font-size: 1.2rem;
+        }
+        .baro-location-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        .baro-location-text strong {
+            color: var(--text-primary);
+        }
+
+        /* === Search Box === */
+        .search-container {
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            padding-left: 3rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-family: var(--font-main);
+        }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 20px var(--gold-glow);
+            background: var(--bg-surface-hover);
+        }
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        /* === Main Content & Grid === */
+        main {
+            padding: 4rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        #loading {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            font-family: var(--font-display);
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        /* === Weapon Cards === */
+        .weapon-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        .weapon-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 100%;
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        .weapon-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--border-highlight);
+            box-shadow: 0 15px 40px var(--neon-blue-glow);
+        }
+        
+        .weapon-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+        }
+        .weapon-title {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .weapon-category {
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            color: var(--text-primary);
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        [data-theme="light"] .weapon-category {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .weapon-image {
+            width: 100%;
+            height: 180px;
+            object-fit: contain;
+            margin-bottom: 1.5rem;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+            transition: transform 0.5s ease;
+        }
+        .weapon-card:hover .weapon-image {
+            transform: scale(1.08);
+        }
+
+        .dependency-box {
+            margin-top: auto;
+            background: rgba(0,0,0,0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        [data-theme="light"] .dependency-box {
+            background: rgba(255,255,255,0.5);
+        }
+
+        .badge-craft {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            background: rgba(40, 167, 69, 0.15);
+            color: #4db8ff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            width: 100%;
+            justify-content: center;
+            font-weight: 600;
+            border: 1px solid rgba(77, 184, 255, 0.3);
+            margin-bottom: 0.8rem;
+        }
+        [data-theme="light"] .badge-craft {
+            color: #0284c7;
+            background: rgba(2, 132, 199, 0.1);
+            border-color: rgba(2, 132, 199, 0.3);
+        }
+
+        .crafted-into-list {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .crafted-into-list li {
+            background: rgba(255,255,255,0.05);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .no-dependency {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+            font-style: italic;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Space Background -->
+    <canvas id="space-canvas"></canvas>
+
+    <header>
+        <div class="top-controls">
+            <span style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary);">Tema</span>
+            <button class="theme-switch" id="themeToggle" aria-label="Alternar Tema">
+                <span class="icon">🌙</span>
+                <span class="icon" style="color: #000;">☀️</span>
+            </button>
+        </div>
+
+        <h1>Warframe Arsenal</h1>
+        
+        <div class="baro-tracker" id="baroTimer">
+            <div class="baro-image-container">
+                <img src="./baro.jpg" 
+                     onerror="this.src='https://cdn.warframestat.us/img/baro.png';" 
+                     alt="Baro Ki'Teer">
+            </div>
+            
+            <div class="baro-details">
+                <div class="baro-name">Baro Ki'Teer</div>
+                <div class="baro-status-label" id="baroStatusLabel">Chega em:</div>
+                <div class="baro-time" id="baroCountdown">Carregando...</div>
+                
+                <div class="baro-location-wrapper">
+                    <span class="baro-location-icon">📍</span>
+                    <span class="baro-location-text">
+                        <span id="baroLocationLabel">Destino:</span> 
+                        <strong id="baroLocation">--</strong>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar armas, rifles, espadas...">
+        </div>
+    </header>
+
+    <main>
+        <div id="loading">
+            <svg width="40" height="40" viewBox="0 0 50 50">
+                <circle cx="25" cy="25" r="20" fill="none" stroke="var(--gold-primary)" stroke-width="4" stroke-dasharray="31.4 31.4" stroke-linecap="round">
+                    <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/>
+                </circle>
+            </svg>
+            Sincronizando Dados Orbitais...
+        </div>
+        <div id="weaponsGrid" class="weapons-grid"></div>
+    </main>
+
+    <script>
+        /** === Space Background Animation === */
+        const canvas = document.getElementById('space-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+        
+        function initStars() {
+            stars = [];
+            const numStars = Math.floor((canvas.width * canvas.height) / 3000);
+            for(let i=0; i<numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5,
+                    vx: Math.floor(Math.random() * 50) - 25,
+                    vy: Math.floor(Math.random() * 50) - 25
+                });
+            }
+        }
+        
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'light' ? '#000' : '#FFF';
+            
+            stars.forEach(star => {
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                star.x += star.vx / 100;
+                star.y += star.vy / 100;
+                
+                if(star.x < 0 || star.x > canvas.width) star.vx = -star.vx;
+                if(star.y < 0 || star.y > canvas.height) star.vy = -star.vy;
+            });
+            requestAnimationFrame(drawStars);
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawStars();
+
+        /** === Theme Toggle Logic === */
+        const themeToggle = document.getElementById('themeToggle');
+        
+        const savedTheme = localStorage.getItem('warframe-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('warframe-theme', newTheme);
+        });
+
+        /** === API and Business Logic === */
+        const API_URL = 'https://api.warframestat.us/weapons';
+        const IMG_BASE_URL = 'https://cdn.warframestat.us/img/';
+        const PC_API_URL = 'https://api.warframestat.us/pc';
+        
+        let globalWeaponsData = [];
+        let weaponDependencyMap = {};
+        let baroData = null;
+        
+        document.addEventListener('DOMContentLoaded', initApp);
+
+        async function initApp() {
+            try {
+                const weaponsResponse = await fetch(API_URL);
+                if (!weaponsResponse.ok) throw new Error('Falha API Armas');
+                const weaponsData = await weaponsResponse.json();
+                
+                globalWeaponsData = weaponsData.filter(item => !item.name.includes('Prime Laser Rifle') && item.category !== 'Enemy');
+                
+                buildDependencyMap(globalWeaponsData);
+                renderWeapons(globalWeaponsData);
+                
+                document.getElementById('loading').classList.add('hidden');
+                setupSearch();
+                
+                await fetchBaroData();
+            } catch (error) {
+                document.getElementById('loading').innerHTML = 'Erro ao carregar dados do void. Verifique sua conexão.';
+                console.error(error);
+            }
+        }
+
+        async function fetchBaroData() {
+            try {
+                const response = await fetch(PC_API_URL);
+                if (!response.ok) throw new Error('Falha API Baro');
+                const data = await response.json();
+                baroData = data.voidTrader;
+                
+                updateBaroTimer();
+                setInterval(updateBaroTimer, 1000);
+            } catch (error) {
+                document.getElementById('baroCountdown').innerText = 'Offline';
+            }
+        }
+
+        function updateBaroTimer() {
+            if (!baroData) return;
+            
+            const now = new Date();
+            const activation = new Date(baroData.activation);
+            const expiry = new Date(baroData.expiry);
+            
+            const countdownEl = document.getElementById('baroCountdown');
+            const locationEl = document.getElementById('baroLocation');
+            const statusLabelEl = document.getElementById('baroStatusLabel');
+            const locationLabelEl = document.getElementById('baroLocationLabel');
+            
+            locationEl.innerText = baroData.location || 'Desconhecida';
+            
+            let targetTime;
+            if (now < activation) {
+                targetTime = activation;
+                statusLabelEl.innerText = 'Chega em:';
+                locationLabelEl.innerText = 'Destino:';
+            } else if (now >= activation && now < expiry) {
+                targetTime = expiry;
+                statusLabelEl.innerText = 'Parte em:';
+                statusLabelEl.style.color = '#ff3366';
+                locationLabelEl.innerText = 'Atualmente em:';
+                locationEl.style.color = 'var(--gold-primary)';
+            } else {
+                countdownEl.innerText = 'JÁ PARTIU';
+                locationEl.innerText = 'Aguardando atualização...';
+                return;
+            }
+            
+            const diff = targetTime - now;
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            
+            countdownEl.innerText = `${days}d ${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+        }
+
+        function buildDependencyMap(weapons) {
+            const weaponNamesSet = new Set(weapons.map(w => w.name));
+            weapons.forEach(weapon => {
+                if (weapon.components && Array.isArray(weapon.components)) {
+                    weapon.components.forEach(component => {
+                        if (weaponNamesSet.has(component.name)) {
+                            if (!weaponDependencyMap[component.name]) weaponDependencyMap[component.name] = new Set();
+                            weaponDependencyMap[component.name].add(weapon.name);
+                        }
+                    });
+                }
+            });
+        }
+
+        function renderWeapons(weapons) {
+            const grid = document.getElementById('weaponsGrid');
+            grid.innerHTML = '';
+            
+            const fragment = document.createDocumentFragment();
+            weapons.forEach(weapon => {
+                const card = document.createElement('article');
+                card.className = 'weapon-card';
+                
+                const imageUrl = weapon.imageName ? `${IMG_BASE_URL}${weapon.imageName}` : '';
+                const isCraftingMaterial = weaponDependencyMap[weapon.name] && weaponDependencyMap[weapon.name].size > 0;
+                const craftedList = isCraftingMaterial 
+                    ? Array.from(weaponDependencyMap[weapon.name]).map(w => `<li>${w}</li>`).join('') 
+                    : '';
+
+                card.innerHTML = `
+                    <div class="weapon-header">
+                        <h2 class="weapon-title">${weapon.name}</h2>
+                        <span class="weapon-category">${weapon.category}</span>
+                    </div>
+                    ${imageUrl ? `<img src="${imageUrl}" alt="${weapon.name}" class="weapon-image" loading="lazy">` : ''}
+                    
+                    <div class="dependency-box">
+                        ${isCraftingMaterial 
+                            ? `<div class="badge-craft">
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                                  Componente de Fabricação
+                               </div>
+                               <div style="font-size: 0.8rem; margin-bottom: 0.5rem; color: var(--text-primary); font-weight: 600;">Usada para criar:</div>
+                               <ul class="crafted-into-list">${craftedList}</ul>` 
+                            : `<div class="no-dependency">Não é usada como ingrediente de outra arma.</div>`
+                        }
+                    </div>
+                `;
+                fragment.appendChild(card);
+            });
+            grid.appendChild(fragment);
+        }
+
+        function setupSearch() {
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase();
+                renderWeapons(globalWeaponsData.filter(w => 
+                    w.name.toLowerCase().includes(term) || w.category.toLowerCase().includes(term)
+                ));
+            });
+        }
+    </script>
+</body>
+</html>
